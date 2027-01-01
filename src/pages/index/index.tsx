@@ -36,7 +36,12 @@ const dateLabel = (value: string) => {
   return new Date(y, m - 1, d).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })
 }
 const readEntries = (): Entry[] => {
-  try { return Taro.getStorageSync('mofu-entries') || [] } catch { return [] }
+  try {
+    const old = Taro.getStorageSync('mofu-entries') || []
+    const clean = old.map(({ note, ...entry }: any) => ({ ...entry, energy: entry.energy ?? 100 }))
+    if (old.some((entry: any) => 'note' in entry || entry.energy == null)) Taro.setStorageSync('mofu-entries', clean)
+    return clean
+  } catch { return [] }
 }
 
 export default function Index() {
