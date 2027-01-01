@@ -2,7 +2,7 @@ import { View, Text, Image } from '@tarojs/components'
 import { Button } from '@open-dy/vibecoding-sdk-taro/ui/button'
 import { Textarea } from '@open-dy/vibecoding-sdk-taro/ui/textarea'
 import Taro from '@tarojs/taro'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
 import angerImg from '@/assets/moods/anger.webp'
 import sadImg from '@/assets/moods/sad.webp'
@@ -20,7 +20,7 @@ const moods = [
   { name: '雀跃', tip: '好想把这件事说给你听。', color: '#ff9ca8', pale: '#ffe4e4', img: excitedImg },
 ]
 const tags = ['工作', '学习', '家人', '朋友', '感情', '睡眠', '运动', '美食', '天气', '独处', '身体', '其他']
-type Entry = { id: number; date: string; mood: number; note: string; tags: string[] }
+type Entry = { id: number; date: string; mood: number; energy: number; tags: string[] }
 const today = () => {
   const d = new Date()
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
@@ -50,7 +50,8 @@ export default function Index() {
   const [editor, setEditor] = useState(false)
   const [settings, setSettings] = useState(false)
   const [editing, setEditing] = useState<number | null>(null)
-  const [note, setNote] = useState('')
+  const [energy, setEnergy] = useState(100)
+  const energyRect = useRef<{ left: number; width: number } | null>(null)
   const [chosen, setChosen] = useState<string[]>([])
   const [quiet, setQuiet] = useState(false)
 
@@ -61,12 +62,12 @@ export default function Index() {
   const openEditor = (entry?: Entry) => {
     setEditing(entry?.id ?? null)
     setMood(entry?.mood ?? mood)
-    setNote(entry?.note ?? '')
+    setEnergy(entry?.energy ?? 100)
     setChosen(entry?.tags ?? [])
     setEditor(true)
   }
   const save = () => {
-    const entry: Entry = { id: editing ?? Date.now(), date: day, mood, note: note.trim(), tags: chosen }
+    const entry: Entry = { id: editing ?? Date.now(), date: day, mood, energy, tags: chosen }
     persist(editing ? entries.map(e => e.id === editing ? entry : e) : [entry, ...entries])
     setEditor(false)
     setPage('diary')
@@ -83,7 +84,9 @@ export default function Index() {
     const diff = (new Date(today() + 'T12:00:00').getTime() - new Date(e.date + 'T12:00:00').getTime()) / 86400000
     return diff >= 0 && diff < range
   })
-  const exportEntries = () => Taro.setClipboardData({ data: JSON.stringify({ version: 1, entries }, null, 2), success: () => Taro.showToast({ title: '记录已复制', icon: 'success' }) })
+  const exportEntries = () => Taro.setClipboardData({ data: JSON.stringify({ version: 2, entries }, null, 2), success: () => Taro.showToast({ title: '记录已复制', icon: 'success' }) })
+  const moveEnergy = (x: number) => { const r = energyRect.current; if (r) setEnergy(Math.max(0, Math.min(100, Math.round((x - r.left) / r.width * 100)))) }
+  const energyInfo = energy >= 80 ? ['⚡', '能量满满', '#55b978'] : energy >= 55 ? ['🌤️', '状态不错', '#78b9a1'] : energy >= 30 ? ['🌥️', '有点疲惫', '#e2ad58'] : ['🪫', '需要充电', '#df8178']
   const moodDot = (index: number) => (
     <View className="flex h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: moods[index].pale }}>
       <Image className="h-8 w-8" src={moods[index].img} mode="aspectFit" />
@@ -152,7 +155,7 @@ export default function Index() {
           <View className="ml-3 flex-1">
             <Text className="font-bold">{moods[e.mood].name}</Text>
             <View className="mt-1"><Text className="text-xs text-stone-400">{e.tags.join(' · ')}</Text></View>
-            {e.note ? <View className="mt-2"><Text className="text-sm text-stone-600">{e.note}</Text></View> : null}
+            <View className="mt-2"><Text className="text-sm text-stone-500">能量电量 · {e.energy ?? 100}%</Text></View>
           </View><Text className="text-xs text-stone-400">编辑 ›</Text>
         </View>) : <View className="items-center rounded-2xl bg-white px-5 py-10"><Image className="h-16 w-16" src={moods[3].img} mode="aspectFit" /><View className="mt-3"><Text className="text-center text-sm leading-6 text-stone-400">这一天还没有留下记录。{ '\n' }给今天的自己一点温柔吧。</Text></View></View>}
       </View>}
@@ -183,7 +186,18 @@ export default function Index() {
           <View className="mb-4 flex flex-row flex-wrap gap-2">
             {tags.map(tag => <Text key={tag} className={`rounded-full px-3 py-2 text-xs ${chosen.includes(tag) ? 'bg-stone-800 text-white' : 'bg-stone-100 text-stone-600'}`} onClick={() => setChosen(s => s.includes(tag) ? s.filter(x => x !== tag) : [...s, tag])}>{tag}</Text>)}
           </View>
-          <Textarea className="mb-4 w-full rounded-2xl bg-stone-100 p-3 text-sm" style={{ minHeight: '100px' }} value={note} maxlength={800} onInput={e => setNote(e.detail.value)} placeholder="哪一个瞬间让你有了这种感觉？" />
+          <View className="mb-5 rounded-3xl bg-white p-4 shadow-sm">
+            <View className="mb-2 flex flex-row items-center justify-between"><Text className="text-sm font-bold">今天的能量还剩多少？</Text><Text className="text-2xl font-bold" style={{ color: energyInfo[2] }}>{energy}%</Text></View>
+            <View id="energy-battery" className="relative mb-3 h-14 rounded-2xl border-[3px] border-stone-200 bg-stone-50 p-1" style={{ touchAction: 'none' }}
+              onTouchStart={e => { const x = e.touches[0]?.clientX ?? e.touches[0]?.pageX ?? 0; Taro.createSelectorQuery().select('#energy-battery').boundingClientRect(rect => { if (rect) { energyRect.current = { left: rect.left, width: rect.width }; moveEnergy(x) } }).exec() }}
+              onTouchMove={e => { const t = e.touches[0]; if (t) moveEnergy(t.clientX ?? t.pageX) }}
+              onTouchEnd={() => { energyRect.current = null }}>
+              <View className="h-full overflow-hidden rounded-xl bg-stone-100"><View className="h-full rounded-xl" style={{ width: `${energy}%`, background: energy >= 80 ? 'linear-gradient(90deg,#a8df72,#55c88b)' : energy >= 55 ? 'linear-gradient(90deg,#a9d9b7,#69bda5)' : energy >= 30 ? 'linear-gradient(90deg,#f4d18a,#e7a34c)' : 'linear-gradient(90deg,#f1aaa0,#df777b)', transition: 'width 80ms linear' }} /></View>
+            </View>
+            <View className="mb-3 flex flex-row justify-between"><Text className="text-xs text-stone-400">需要充电</Text><Text className="text-xs text-stone-400">能量满格</Text></View>
+            <View className="flex flex-row items-center"><Text className="mr-2 text-xl">{energyInfo[0]}</Text><Text className="text-sm font-semibold" style={{ color: energyInfo[2] }}>{energyInfo[1]}</Text></View>
+            <View className="mt-3 flex flex-row justify-between">{[100,70,35,10].map((v,i) => <Text key={v} className="rounded-full bg-stone-100 px-3 py-2 text-xs text-stone-600" onClick={() => setEnergy(v)}>{['满格','不错','偏低','耗尽'][i]}</Text>)}</View>
+          </View>
           <Button className="!m-0 !w-full !rounded-full !bg-stone-800 !text-white" onClick={save}>保存记录</Button>
           {editing !== null ? <Text className="mt-4 text-center text-sm text-red-500" onClick={() => { persist(entries.filter(e => e.id !== editing)); setEditor(false); Taro.showToast({ title: '已删除', icon: 'success' }) }}>删除这条记录</Text> : null}
         </View>
