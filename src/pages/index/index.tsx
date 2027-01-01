@@ -1,6 +1,5 @@
 import { View, Text, Image } from '@tarojs/components'
 import { Button } from '@open-dy/vibecoding-sdk-taro/ui/button'
-import { Textarea } from '@open-dy/vibecoding-sdk-taro/ui/textarea'
 import Taro from '@tarojs/taro'
 import { useMemo, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
