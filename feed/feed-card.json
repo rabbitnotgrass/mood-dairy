@@ -1,21 +1,25 @@
 {
   "AppID": "tt9ba6ed1b05e2a59f01",
   "CardAppID": "ttdbaaad1745eee5ef22",
-  "PlanName": "信息流推荐 - 初始兴趣卡",
+  "PlanName": "信息流推荐 - 心情日记",
   "TemplateType": 5,
   "TemplateStyleType": 6,
   "DataFetchMode": "dynamic",
-  "CardBackgroundUrl": "https://lf-aihub.douyinpic.com/obj/developer/card_7703969601052379938_ext/ba2ef9c2f076.png",
+  "CardBackgroundUrl": "https://lf-aihub.douyinpic.com/obj/developer/card_7725739763944147750_ext/74706cf96f22.png",
   "BgMusicUrl": "https://lf-aihub.douyinvod.com/obj/developer/card_7703969601052379938_ext/a1a7e4139985.mp3",
-  "Button": "前往落地页",
-  "RecommendReasonPrefix": "初始",
-  "RecommendReasonSuffix": "兴趣卡",
-  "PrimaryColor": "#093534",
+  "Button": "打开心情日记",
+  "RecommendReasonPrefix": "心情",
+  "RecommendReasonSuffix": "日记",
+  "PrimaryColor": "#823317",
   "ContentInfoList": [
     {
       "PageIndex": "pages/index/index",
-      "PageURL": ""
+      "PageURL": "https://www.iesdouyin.com/share/microapp/?token=QTc3ODZFQzRBNDZDNzZueWV2aGt6&share_channel=copy"
     }
   ],
-  "BgmConfig": { "auto_play": true, "landing_behavior": "pause", "bgm_ducking_volume": 0.2 }
+  "BgmConfig": {
+    "auto_play": true,
+    "landing_behavior": "pause",
+    "bgm_ducking_volume": 0.2
+  }
 }
