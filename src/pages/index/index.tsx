@@ -94,7 +94,7 @@ export default function Index() {
     <View className={`relative flex h-screen flex-col overflow-hidden text-stone-800 ${quiet ? 'quiet' : ''}`} style={{ background: 'linear-gradient(160deg,#fffcf6 0%,#fff8ed 100%)' }}>
       <CustomNavSpace />
       <View className="flex items-center justify-between px-6 py-3">
-        <Text className="text-3xl font-bold italic tracking-tight" style={{ fontFamily: 'Georgia,serif' }} onClick={() => setPage('home')}>Mofu.</Text>
+        <Text className="text-3xl font-bold italic tracking-tight" style={{ fontFamily: 'Georgia,serif' }} onClick={() => setPage('home')}>Bipu.</Text>
         <Button className="!m-0 !h-10 !w-10 !rounded-full !bg-white/80 !p-0 !text-xl !leading-10 !text-stone-600" onClick={() => setSettings(true)}>☷</Button>
       </View>
 
